@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { 
-  Menu, X, Code2, Database, BookOpen, Award, ChevronRight, Brain, Cpu, Users, Calculator, Book, FileText, Map, Code
+  Menu, X, Code2, Database, BookOpen, Award, ChevronRight, Brain, Cpu, Users, Calculator, Book, FileText, Map, Code, LogOut
 } from 'lucide-react';
 import DSALearningHub from './pages/DSALearningHub';
 import PatternWiseProblems from './pages/PatternWiseProblems';
@@ -14,9 +14,35 @@ import SQLHub from './pages/SQLHub';
 import CoreSubjectsHub from './pages/CoreSubjectsHub';
 import InterviewPath from './pages/InterviewPath';
 import CheatSheets from './pages/CheatSheets';
+import Login from './pages/Login';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import { useAuth } from './context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 function HomePage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleCardClick = (link: string, isExternal: boolean = false) => {
+    if (!user) {
+      // If not logged in, redirect to login
+      window.location.href = '/login';
+      return;
+    }
+    
+    // If logged in, proceed with navigation
+    if (isExternal) {
+      window.open(link, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = link;
+    }
+  };
+
+  const navigateToSubscription = () => {
+    navigate('/subscription');
+  };
 
   return (
     <div className="min-h-screen bg-black">
@@ -24,7 +50,7 @@ function HomePage() {
       <nav className="sticky top-0 z-50 bg-black/90 backdrop-blur-md border-b border-green-950/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            {/* Logo */}
+            {/* Logo - Far Left */}
             <div className="flex items-center">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 bg-gradient-to-r from-green-700 to-green-800 rounded-lg flex items-center justify-center">
@@ -42,6 +68,22 @@ function HomePage() {
               <a href="#oops" className="text-gray-400 hover:text-green-800 transition-colors">OOPS</a>
               <a href="#core" className="text-gray-400 hover:text-green-800 transition-colors">Core Subjects</a>
               <a href="#aptitude" className="text-gray-400 hover:text-green-800 transition-colors">Aptitude</a>
+              {user ? (
+                <button
+                  onClick={logout}
+                  className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 text-white font-medium rounded-lg hover:from-red-700 hover:to-red-800 transition-all duration-300 transform hover:scale-105 flex items-center space-x-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              ) : (
+                <Link 
+                  to="/login" 
+                  className="px-4 py-2 bg-gradient-to-r from-green-700 to-green-800 text-white font-medium rounded-lg hover:from-green-800 hover:to-green-700 transition-all duration-300 transform hover:scale-105"
+                >
+                  Login
+                </Link>
+              )}
             </div>
 
             {/* Mobile menu button */}
@@ -66,6 +108,21 @@ function HomePage() {
               <a href="#oops" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">OOPS</a>
               <a href="#core" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">Core Subjects</a>
               <a href="#aptitude" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">Aptitude</a>
+              {user ? (
+                <button
+                  onClick={logout}
+                  className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800"
+                >
+                  Logout
+                </button>
+              ) : (
+                <Link 
+                  to="/login" 
+                  className="block px-3 py-2 rounded-md text-base font-medium text-white bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-700"
+                >
+                  Login
+                </Link>
+              )}
             </div>
           </div>
         )}
@@ -80,53 +137,55 @@ function HomePage() {
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-gray-900 to-black py-20 sm:py-24 lg:py-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-4 leading-tight">
-            Complete Interview Kit
-          </h1>
-          <div className="text-lg sm:text-xl text-gray-300 mb-8 max-w-3xl mx-auto overflow-hidden">
-            <div 
-              className="whitespace-nowrap"
-              style={{
-                animation: 'marquee 15s linear infinite',
-                display: 'inline-block'
-              }}
-            >
-              <span className="inline-block">
-                Master Data Structures and Algorithms, System Design, and Core CS Subjects to crack top tech interviews.
-              </span>
-              <span className="inline-block ml-8">
-                Master Data Structures and Algorithms, System Design, and Core CS Subjects to crack top tech interviews.
-              </span>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-center justify-center text-center">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-4 leading-tight">
+              Complete Interview Kit
+            </h1>
+            <div className="text-lg sm:text-xl text-gray-300 mb-8 max-w-3xl overflow-hidden">
+              <div 
+                className="whitespace-nowrap"
+                style={{
+                  animation: 'marquee 15s linear infinite',
+                  display: 'inline-block'
+                }}
+              >
+                <span className="inline-block">
+                  Master Data Structures and Algorithms, System Design, and Core CS Subjects to crack top tech interviews.
+                </span>
+                <span className="inline-block ml-8">
+                  Master Data Structures and Algorithms, System Design, and Core CS Subjects to crack top tech interviews.
+                </span>
+              </div>
+              <style>{`
+                @keyframes marquee {
+                  0% { transform: translateX(0%); }
+                  100% { transform: translateX(-50%); }
+                }
+              `}</style>
             </div>
-            <style>{`
-              @keyframes marquee {
-                0% { transform: translateX(0%); }
-                100% { transform: translateX(-50%); }
-              }
-            `}</style>
-          </div>
-          <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <a
-              href="#featured"
-              className="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-700 transition-all duration-300 transform hover:scale-105"
-            >
-              Start Learning
-            </a>
-            <a
-              href="#featured"
-              className="inline-flex items-center justify-center px-8 py-3 border border-green-800 text-base font-medium rounded-full shadow-sm text-white bg-transparent hover:bg-green-800/20 transition-all duration-300 transform hover:scale-105"
-            >
-              Explore Features
-            </a>
-            <a
-              href="https://claude.ai/public/artifacts/6df412b4-af9b-4483-b2ed-54767ccbb35d"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-8 py-3 border border-green-800 text-base font-medium rounded-full shadow-sm text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 transition-all duration-300 transform hover:scale-105"
-            >
-              Start Study with Timer
-            </a>
+            <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
+              <a
+                href="#featured"
+                className="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-700 transition-all duration-300 transform hover:scale-105"
+              >
+                Start Learning
+              </a>
+              <a
+                href="#featured"
+                className="inline-flex items-center justify-center px-8 py-3 border border-green-800 text-base font-medium rounded-full shadow-sm text-white bg-transparent hover:bg-green-800/20 transition-all duration-300 transform hover:scale-105"
+              >
+                Explore Features
+              </a>
+              <a
+                href="https://claude.ai/public/artifacts/6df412b4-af9b-4483-b2ed-54767ccbb35d"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-8 py-3 border border-green-800 text-base font-medium rounded-full shadow-sm text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 transition-all duration-300 transform hover:scale-105"
+              >
+                Start Study with Timer
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -141,6 +200,7 @@ function HomePage() {
             description="Dive deep into DSA concepts and problem-solving."
             color="blue"
             link="/dsa-hub"
+            onClick={() => handleCardClick("/dsa-hub", false)}
           />
           <LearningCard
             icon={<Brain className="w-8 h-8" />}
@@ -148,6 +208,7 @@ function HomePage() {
             description="Learn object-oriented design and system design fundamentals."
             color="green"
             link="https://github.com/ashishps1/awesome-low-level-design"
+            onClick={() => handleCardClick("https://github.com/ashishps1/awesome-low-level-design", true)}
           />
           
           <LearningCard
@@ -156,6 +217,7 @@ function HomePage() {
             description="Master object oriented programming concepts."
             color="cyan"
             link="https://claude.ai/public/artifacts/0de2f59b-bcb6-469b-b751-0fdde71fab66"
+            onClick={() => handleCardClick("https://claude.ai/public/artifacts/0de2f59b-bcb6-469b-b751-0fdde71fab66", true)}
           />
           
           <LearningCard
@@ -164,6 +226,7 @@ function HomePage() {
             description="Practice SQL and database concepts used in interviews."
             color="teal"
             link="/sql-hub"
+            onClick={() => handleCardClick("/sql-hub", false)}
           />
 
           <LearningCard
@@ -172,6 +235,7 @@ function HomePage() {
             description="Read and share interview experiences from top companies."
             color="purple"
             link="https://interviewexperiences.in"
+            onClick={() => handleCardClick("https://interviewexperiences.in", true)}
           />
           
           <LearningCard
@@ -180,13 +244,15 @@ function HomePage() {
             description="Complete interview processes for top companies - from FAANG to service-based giants."
             color="purple"
             link="/interview-path"
+            onClick={() => handleCardClick("/interview-path", false)}
           />
           <LearningCard
             icon={<Users className="w-8 h-8" />}
             title="Mock Interviews"
             description="Practice with mock interviews and get feedback."
-            color="pink"
+            color="blue"
             link="https://www.pramp.com"
+            onClick={() => handleCardClick("https://www.pramp.com", true)}
           />
           <LearningCard
             icon={<Calculator className="w-8 h-8" />}
@@ -194,14 +260,16 @@ function HomePage() {
             description="Master quantitative aptitude, logical reasoning, and verbal skills."
             color="green"
             link="/aptitude"
+            onClick={() => handleCardClick("/aptitude", false)}
           />
           
           <LearningCard
             icon={<Book className="w-8 h-8" />}
             title="Master Core Subjects"
             description="Comprehensive coverage of computer science fundamentals and core concepts."
-            color="purple"
+            color="green"
             link="/core-subjects"
+            onClick={() => handleCardClick("/core-subjects", false)}
           />
           
           {/* New Cards */}
@@ -209,7 +277,9 @@ function HomePage() {
             icon={<FileText className="w-8 h-8" />}
             title="Resume"
             description="Build professional resumes and cover letters for job applications."
-            color="blue"
+            color="green"
+            link="#"
+            onClick={() => alert('Coming Soon!')}
           />
           
           <LearningCard
@@ -217,21 +287,26 @@ function HomePage() {
             title="HR Interview"
             description="Prepare for behavioral and HR interview questions."
             color="green"
+            link="#"
+            onClick={() => alert('Coming Soon!')}
           />
           
           <LearningCard
             icon={<Code className="w-8 h-8" />}
             title="Coding Practice"
             description="Practice coding problems and improve programming skills."
-            color="cyan"
-            link="https://claude.ai/public/artifacts/e1c72e27-3169-4f90-abef-af7b9b9b69b4"
+            color="teal"
+            link="#"
+            onClick={() => alert('Coming Soon!')}
           />
           
           <LearningCard
             icon={<Map className="w-8 h-8" />}
             title="Roadmaps"
             description="Structured learning paths for different tech roles."
-            color="purple"
+            color="green"
+            link="#"
+            onClick={() => alert('Coming Soon!')}
           />
           
           <LearningCard
@@ -239,7 +314,8 @@ function HomePage() {
             title="Projects"
             description="Build real-world projects to showcase your skills."
             color="teal"
-            link="https://claude.ai/public/artifacts/0b19a425-7ac5-4da3-afe1-0a6528959bca"
+            link="#"
+            onClick={() => alert('Coming Soon!')}
           />
           
           <LearningCard
@@ -248,6 +324,7 @@ function HomePage() {
             description="Quick reference guides and interview cheat sheets."
             color="pink"
             link="/cheat-sheets"
+            onClick={() => handleCardClick("/cheat-sheets", false)}
           />
         </div>
       </main>
@@ -289,9 +366,10 @@ interface LearningCardProps {
   description: string;
   color: 'blue' | 'purple' | 'cyan' | 'teal' | 'pink' | 'green';
   link?: string; // Optional link for navigation
+  onClick?: () => void; // Optional onClick handler
 }
 
-function LearningCard({ icon, title, description, color, link }: LearningCardProps) {
+function LearningCard({ icon, title, description, color, link, onClick }: LearningCardProps) {
   let bgColorClass = '';
   let textColorClass = '';
   let hoverBgClass = '';
@@ -316,12 +394,12 @@ function LearningCard({ icon, title, description, color, link }: LearningCardPro
   }
 
   const cardContent = (
-    <div className="p-6 flex-1">
+    <div className="p-6 flex-1 flex flex-col items-center text-center">
       <div className={`inline-flex p-3 rounded-lg ${bgColorClass} ${textColorClass} mb-4`}>
         {icon}
       </div>
       <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-      <p className="text-gray-300 leading-relaxed mb-4">{description}</p>
+      <p className="text-gray-300 leading-relaxed mb-4 text-center">{description}</p>
     </div>
   );
 
@@ -329,32 +407,18 @@ function LearningCard({ icon, title, description, color, link }: LearningCardPro
 
   return (
     <div className={`bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 ${hoverBgClass}`}>
-      {link ? (
-        isExternalLink ? (
-          <a href={link} target="_blank" rel="noopener noreferrer" className="flex flex-col flex-1">
-            {cardContent}
-            <div className="p-6 pt-0">
-              <button
-                className={`block w-full bg-gradient-to-r ${gradientFrom} ${gradientTo} text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
-              >
-                <span>View Resources</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </a>
-        ) : (
-          <Link to={link} className="flex flex-col flex-1">
-            {cardContent}
-            <div className="p-6 pt-0">
-              <button
-                className={`block w-full bg-gradient-to-r ${gradientFrom} ${gradientTo} text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
-              >
-                <span>Start Learning</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </Link>
-        )
+      {onClick ? (
+        <div onClick={onClick} className="flex flex-col flex-1 cursor-pointer">
+          {cardContent}
+          <div className="p-6 pt-0">
+            <button
+              className={`block w-full bg-gradient-to-r ${gradientFrom} ${gradientTo} text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
+            >
+              <span>View Details</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       ) : (
         <div className="flex flex-col flex-1">
           {cardContent}
@@ -374,22 +438,69 @@ function LearningCard({ icon, title, description, color, link }: LearningCardPro
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/dsa-hub" element={<DSALearningHub />} />
-        <Route path="/pattern-wise" element={<PatternWiseProblems />} />
-        <Route path="/dsa-sheet" element={<DSASheet />} />
-        <Route path="/aptitude" element={<Aptitude />} />
-        <Route path="/all-problems" element={<AllProblems />} />
-        <Route path="/oops" element={<OOPS />} />
-        <Route path="/sql-learning" element={<SQLLearningPage />} />
-        <Route path="/sql-hub" element={<SQLHub />} />
-        <Route path="/core-subjects" element={<CoreSubjectsHub />} />
-        <Route path="/interview-path" element={<InterviewPath />} />
-        <Route path="/cheat-sheets" element={<CheatSheets />} />
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/dsa-hub" element={
+            <ProtectedRoute>
+              <DSALearningHub />
+            </ProtectedRoute>
+          } />
+          <Route path="/pattern-wise" element={
+            <ProtectedRoute>
+              <PatternWiseProblems />
+            </ProtectedRoute>
+          } />
+          <Route path="/dsa-sheet" element={
+            <ProtectedRoute>
+              <DSASheet />
+            </ProtectedRoute>
+          } />
+          <Route path="/aptitude" element={
+            <ProtectedRoute>
+              <Aptitude />
+            </ProtectedRoute>
+          } />
+          <Route path="/all-problems" element={
+            <ProtectedRoute>
+              <AllProblems />
+            </ProtectedRoute>
+          } />
+          <Route path="/oops" element={
+            <ProtectedRoute>
+              <OOPS />
+            </ProtectedRoute>
+          } />
+          <Route path="/sql-learning" element={
+            <ProtectedRoute>
+              <SQLLearningPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/sql-hub" element={
+            <ProtectedRoute>
+              <SQLHub />
+            </ProtectedRoute>
+          } />
+          <Route path="/core-subjects" element={
+            <ProtectedRoute>
+              <CoreSubjectsHub />
+            </ProtectedRoute>
+          } />
+          <Route path="/interview-path" element={
+            <ProtectedRoute>
+              <InterviewPath />
+            </ProtectedRoute>
+          } />
+          <Route path="/cheat-sheets" element={
+            <ProtectedRoute>
+              <CheatSheets />
+            </ProtectedRoute>
+          } />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
 
