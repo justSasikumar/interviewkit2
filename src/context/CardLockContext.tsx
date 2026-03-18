@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useAuth } from './AuthContext';
 
 interface CardLockContextType {
   isCardLocked: (cardId: string) => boolean;
@@ -26,8 +27,11 @@ interface CardLockProviderProps {
 
 // Define which cards should be locked by default
 const LOCKED_CARDS = [
+  'dsa-revision-guide',
+  'quick-revision-dsa',
+  'all-problems',
   'system-design',
-  'oops', 
+  'oops',
   'sql-data-engineering',
   'sql-hub',
   'interview-path',
@@ -38,9 +42,6 @@ const LOCKED_CARDS = [
   'projects',
   'cheat-sheets',
   'core-subjects',
-  'dsa-revision-guide',
-  'quick-revision-dsa',
-  'all-problems',
   'aptitude-interview-ready'
 ];
 
@@ -48,13 +49,27 @@ const LOCKED_CARDS = [
 const ADMIN_KEY = 'interviewkit@2027';
 
 export const CardLockProvider: React.FC<CardLockProviderProps> = ({ children }) => {
+  const { user } = useAuth();
   const [unlockedCards, setUnlockedCards] = useState<Set<string>>(new Set());
   const [subscribeModalCard, setSubscribeModalCard] = useState<string | null>(null);
   const [adminModalCard, setAdminModalCard] = useState<string | null>(null);
 
-  // Load unlocked cards from localStorage on mount
+  // Get user-specific localStorage key
+  const getUserStorageKey = () => {
+    if (!user) return 'unlockedCards_guest';
+    return `unlockedCards_${user.email || user.uid}`;
+  };
+
+  // Load unlocked cards from localStorage on mount or user change
   useEffect(() => {
-    const stored = localStorage.getItem('unlockedCards');
+    // Clean up old global storage key (migration from old implementation)
+    const oldGlobalKey = 'unlockedCards';
+    if (localStorage.getItem(oldGlobalKey)) {
+      localStorage.removeItem(oldGlobalKey);
+    }
+
+    const storageKey = getUserStorageKey();
+    const stored = localStorage.getItem(storageKey);
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
@@ -62,15 +77,22 @@ export const CardLockProvider: React.FC<CardLockProviderProps> = ({ children }) 
       } catch (error) {
         console.error('Error parsing unlocked cards:', error);
       }
+    } else {
+      // Reset unlocked cards for guest or new user
+      setUnlockedCards(new Set());
     }
-  }, []);
+  }, [user]); // Reload when user changes
 
   // Save unlocked cards to localStorage whenever they change
   useEffect(() => {
+    const storageKey = getUserStorageKey();
     if (unlockedCards.size > 0) {
-      localStorage.setItem('unlockedCards', JSON.stringify(Array.from(unlockedCards)));
+      localStorage.setItem(storageKey, JSON.stringify(Array.from(unlockedCards)));
+    } else {
+      // Remove storage key if no unlocked cards
+      localStorage.removeItem(storageKey);
     }
-  }, [unlockedCards]);
+  }, [unlockedCards, user]); // Save when unlocked cards or user changes
 
   const isCardLocked = (cardId: string): boolean => {
     return LOCKED_CARDS.includes(cardId) && !unlockedCards.has(cardId);

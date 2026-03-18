@@ -15,9 +15,13 @@ import CoreSubjectsHub from './pages/CoreSubjectsHub';
 import InterviewPath from './pages/InterviewPath';
 import CheatSheets from './pages/CheatSheets';
 import Login from './pages/Login';
+import Subscription from './pages/Subscription';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
+import { CardLockProvider } from './context/CardLockContext';
+import CardModals from './components/CardModals';
+import LockedCard from './components/LockedCard';
 import { useNavigate } from 'react-router-dom';
 
 function HomePage() {
@@ -49,44 +53,18 @@ function HomePage() {
       {/* Navigation Bar */}
       <nav className="sticky top-0 z-50 bg-black/90 backdrop-blur-md border-b border-green-950/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo - Far Left */}
+          <div className="flex items-center justify-between h-16">
+            {/* Logo - Left */}
             <div className="flex items-center">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 bg-gradient-to-r from-green-700 to-green-800 rounded-lg flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-white" />
+                  <Code2 className="w-5 h-5 text-white" />
                 </div>
-                <span className="text-xl font-bold text-white">Interview Kit</span>
+                <span className="text-xl font-bold text-white">Learn from Scracth</span>
               </div>
             </div>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
-              <a href="#featured" className="text-gray-400 hover:text-green-800 transition-colors">Featured</a>
-              <a href="#dsa" className="text-gray-400 hover:text-green-800 transition-colors">DSA</a>
-              <a href="#lld" className="text-gray-400 hover:text-green-800 transition-colors">LLD</a>
-              <a href="#oops" className="text-gray-400 hover:text-green-800 transition-colors">OOPS</a>
-              <a href="#core" className="text-gray-400 hover:text-green-800 transition-colors">Core Subjects</a>
-              <a href="#aptitude" className="text-gray-400 hover:text-green-800 transition-colors">Aptitude</a>
-              {user ? (
-                <button
-                  onClick={logout}
-                  className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 text-white font-medium rounded-lg hover:from-red-700 hover:to-red-800 transition-all duration-300 transform hover:scale-105 flex items-center space-x-2"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Logout</span>
-                </button>
-              ) : (
-                <Link 
-                  to="/login" 
-                  className="px-4 py-2 bg-gradient-to-r from-green-700 to-green-800 text-white font-medium rounded-lg hover:from-green-800 hover:to-green-700 transition-all duration-300 transform hover:scale-105"
-                >
-                  Login
-                </Link>
-              )}
-            </div>
-
-            {/* Mobile menu button */}
+            {/* Mobile menu button - Left side */}
             <div className="md:hidden">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -95,6 +73,25 @@ function HomePage() {
                 {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
             </div>
+
+            {/* Login/Logout - Top Right - Absolute positioning */}
+            <div className="hidden md:flex items-center absolute right-4 top-4">
+              {user ? (
+                <button
+                  onClick={logout}
+                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors"
+                >
+                  Logout
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors"
+                >
+                  Login
+                </Link>
+              )}
+            </div>
           </div>
         </div>
 
@@ -102,12 +99,12 @@ function HomePage() {
         {isMobileMenuOpen && (
           <div className="md:hidden bg-black/95 border-t border-green-950/20">
             <div className="px-2 pt-2 pb-3 space-y-1">
-              <a href="#featured" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">Featured</a>
+              {/* <a href="#featured" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">Featured</a>
               <a href="#dsa" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">DSA</a>
               <a href="#lld" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">LLD</a>
               <a href="#oops" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">OOPS</a>
               <a href="#core" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">Core Subjects</a>
-              <a href="#aptitude" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">Aptitude</a>
+              <a href="#aptitude" className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-green-950/20">Aptitude</a> */}
               {user ? (
                 <button
                   onClick={logout}
@@ -202,32 +199,38 @@ function HomePage() {
             link="/dsa-hub"
             onClick={() => handleCardClick("/dsa-hub", false)}
           />
-          <LearningCard
-            icon={<Brain className="w-8 h-8" />}
-            title="System Design"
-            description="Learn object-oriented design and system design fundamentals."
-            color="green"
-            link="https://github.com/ashishps1/awesome-low-level-design"
-            onClick={() => handleCardClick("https://github.com/ashishps1/awesome-low-level-design", true)}
-          />
+          <LockedCard cardId="system-design">
+            <LearningCard
+              icon={<Brain className="w-8 h-8" />}
+              title="System Design"
+              description="Learn object-oriented design and system design fundamentals."
+              color="green"
+              link="https://github.com/ashishps1/awesome-low-level-design"
+              onClick={() => handleCardClick("https://github.com/ashishps1/awesome-low-level-design", true)}
+            />
+          </LockedCard>
           
-          <LearningCard
-            icon={<Cpu className="w-8 h-8" />}
-            title="OOPS"
-            description="Master object oriented programming concepts."
-            color="cyan"
-            link="https://claude.ai/public/artifacts/0de2f59b-bcb6-469b-b751-0fdde71fab66"
-            onClick={() => handleCardClick("https://claude.ai/public/artifacts/0de2f59b-bcb6-469b-b751-0fdde71fab66", true)}
-          />
+          <LockedCard cardId="oops">
+            <LearningCard
+              icon={<Cpu className="w-8 h-8" />}
+              title="OOPS"
+              description="Master object oriented programming concepts."
+              color="cyan"
+              link="https://claude.ai/public/artifacts/0de2f59b-bcb6-469b-b751-0fdde71fab66"
+              onClick={() => handleCardClick("https://claude.ai/public/artifacts/0de2f59b-bcb6-469b-b751-0fdde71fab66", true)}
+            />
+          </LockedCard>
           
-          <LearningCard
-            icon={<Database className="w-8 h-8" />}
-            title="SQL + Data Engineering"
-            description="Practice SQL and database concepts used in interviews."
-            color="teal"
-            link="/sql-hub"
-            onClick={() => handleCardClick("/sql-hub", false)}
-          />
+          <LockedCard cardId="sql-data-engineering">
+            <LearningCard
+              icon={<Database className="w-8 h-8" />}
+              title="SQL + Data Engineering"
+              description="Practice SQL and database concepts used in interviews."
+              color="teal"
+              link="/sql-hub"
+              onClick={() => handleCardClick("/sql-hub", false)}
+            />
+          </LockedCard>
 
           <LearningCard
             icon={<Award className="w-8 h-8" />}
@@ -237,15 +240,16 @@ function HomePage() {
             link="https://interviewexperiences.in"
             onClick={() => handleCardClick("https://interviewexperiences.in", true)}
           />
-          
-          <LearningCard
-            icon={<Award className="w-8 h-8" />}
-            title="Interview Path"
-            description="Complete interview processes for top companies - from FAANG to service-based giants."
-            color="purple"
-            link="/interview-path"
-            onClick={() => handleCardClick("/interview-path", false)}
-          />
+          <LockedCard cardId="interview-path">
+            <LearningCard
+              icon={<Book className="w-8 h-8" />}
+              title="Interview Path"
+              description="Complete interview processes for top companies - from FAANG to service-based giants."
+              color="green"
+              link="/interview-path"
+              onClick={() => handleCardClick("/interview-path", false)}
+            />
+          </LockedCard>
           <LearningCard
             icon={<Users className="w-8 h-8" />}
             title="Mock Interviews"
@@ -254,78 +258,102 @@ function HomePage() {
             link="https://www.pramp.com"
             onClick={() => handleCardClick("https://www.pramp.com", true)}
           />
+          <LockedCard cardId="aptitude-interview-ready">
+            <LearningCard
+              icon={<Calculator className="w-8 h-8" />}
+              title="Aptitude Interview Ready"
+              description="Master quantitative aptitude, logical reasoning, and verbal skills."
+              color="teal"
+              link="/aptitude-interview-ready"
+              onClick={() => handleCardClick("/aptitude-interview-ready", false)}
+            />
+          </LockedCard>
           <LearningCard
             icon={<Calculator className="w-8 h-8" />}
-            title="Aptitude"
-            description="Master quantitative aptitude, logical reasoning, and verbal skills."
-            color="green"
+            title="Aptitude Master"
+            description="Complete aptitude preparation for all competitive exams."
+            color="purple"
             link="/aptitude"
             onClick={() => handleCardClick("/aptitude", false)}
           />
           
-          <LearningCard
-            icon={<Book className="w-8 h-8" />}
-            title="Master Core Subjects"
-            description="Comprehensive coverage of computer science fundamentals and core concepts."
-            color="green"
-            link="/core-subjects"
-            onClick={() => handleCardClick("/core-subjects", false)}
-          />
+          <LockedCard cardId="core-subjects">
+            <LearningCard
+              icon={<Book className="w-8 h-8" />}
+              title="Master Core Subjects"
+              description="Comprehensive coverage of computer science fundamentals and core concepts."
+              color="green"
+              link="/core-subjects"
+              onClick={() => handleCardClick("/core-subjects", false)}
+            />
+          </LockedCard>
           
           {/* New Cards */}
-          <LearningCard
-            icon={<FileText className="w-8 h-8" />}
-            title="Resume"
-            description="Build professional resumes and cover letters for job applications."
-            color="green"
-            link="#"
-            onClick={() => alert('Coming Soon!')}
-          />
+          <LockedCard cardId="resume">
+            <LearningCard
+              icon={<FileText className="w-8 h-8" />}
+              title="Resume"
+              description="Build professional resumes and cover letters for job applications."
+              color="green"
+              link="#"
+              onClick={() => alert('Coming Soon!')}
+            />
+          </LockedCard>
           
-          <LearningCard
-            icon={<Users className="w-8 h-8" />}
-            title="HR Interview"
-            description="Prepare for behavioral and HR interview questions."
-            color="green"
-            link="#"
-            onClick={() => alert('Coming Soon!')}
-          />
+          <LockedCard cardId="hr-interview">
+            <LearningCard
+              icon={<Users className="w-8 h-8" />}
+              title="HR Interview"
+              description="Prepare for behavioral and HR interview questions."
+              color="green"
+              link="#"
+              onClick={() => alert('Coming Soon!')}
+            />
+          </LockedCard>
           
-          <LearningCard
-            icon={<Code className="w-8 h-8" />}
-            title="Coding Practice"
-            description="Practice coding problems and improve programming skills."
-            color="teal"
-            link="#"
-            onClick={() => alert('Coming Soon!')}
-          />
+          <LockedCard cardId="coding-practice">
+            <LearningCard
+              icon={<Code className="w-8 h-8" />}
+              title="Coding Practice"
+              description="Practice coding problems and improve programming skills."
+              color="teal"
+              link="#"
+              onClick={() => alert('Coming Soon!')}
+            />
+          </LockedCard>
           
-          <LearningCard
-            icon={<Map className="w-8 h-8" />}
-            title="Roadmaps"
-            description="Structured learning paths for different tech roles."
-            color="green"
-            link="#"
-            onClick={() => alert('Coming Soon!')}
-          />
+          <LockedCard cardId="roadmaps">
+            <LearningCard
+              icon={<Map className="w-8 h-8" />}
+              title="Roadmaps"
+              description="Structured learning paths for different tech roles."
+              color="green"
+              link="#"
+              onClick={() => alert('Coming Soon!')}
+            />
+          </LockedCard>
           
-          <LearningCard
-            icon={<BookOpen className="w-8 h-8" />}
-            title="Projects"
-            description="Build real-world projects to showcase your skills."
-            color="teal"
-            link="#"
-            onClick={() => alert('Coming Soon!')}
-          />
+          <LockedCard cardId="projects">
+            <LearningCard
+              icon={<BookOpen className="w-8 h-8" />}
+              title="Projects"
+              description="Build real-world projects to showcase your skills."
+              color="teal"
+              link="#"
+              onClick={() => alert('Coming Soon!')}
+            />
+          </LockedCard>
           
-          <LearningCard
-            icon={<FileText className="w-8 h-8" />}
-            title="Cheat Sheets"
-            description="Quick reference guides and interview cheat sheets."
-            color="pink"
-            link="/cheat-sheets"
-            onClick={() => handleCardClick("/cheat-sheets", false)}
-          />
+          <LockedCard cardId="cheat-sheets">
+            <LearningCard
+              icon={<FileText className="w-8 h-8" />}
+              title="Cheat Sheets"
+              description="Quick reference guides and interview cheat sheets."
+              color="pink"
+              link="/cheat-sheets"
+              onClick={() => handleCardClick("/cheat-sheets", false)}
+            />
+          </LockedCard>
         </div>
       </main>
 
@@ -334,7 +362,7 @@ function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h3 className="text-lg font-bold mb-4 text-green-800">Interview Kit</h3>
+              <h3 className="text-lg font-bold mb-4 text-green-800">p2p</h3>
               <p className="text-gray-400 text-sm">Your one-stop solution for cracking technical interviews.</p>
             </div>
             <div>
@@ -352,10 +380,13 @@ function HomePage() {
             </div>
           </div>
           <div className="border-t border-green-950/30 mt-8 pt-8 text-center text-gray-400 text-sm">
-            <p>&copy; 2026 Interview Kit. Follow and get benefited from our updates.</p>
+            <p>&copy; 2026 p2p. Follow and get benefited from our updates.</p>
           </div>
         </div>
       </footer>
+
+      {/* Card Modals */}
+      <CardModals onNavigateToSubscription={navigateToSubscription} />
     </div>
   );
 }
@@ -439,67 +470,72 @@ function LearningCard({ icon, title, description, color, link, onClick }: Learni
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/dsa-hub" element={
-            <ProtectedRoute>
-              <DSALearningHub />
-            </ProtectedRoute>
-          } />
-          <Route path="/pattern-wise" element={
-            <ProtectedRoute>
-              <PatternWiseProblems />
-            </ProtectedRoute>
-          } />
-          <Route path="/dsa-sheet" element={
-            <ProtectedRoute>
-              <DSASheet />
-            </ProtectedRoute>
-          } />
-          <Route path="/aptitude" element={
-            <ProtectedRoute>
-              <Aptitude />
-            </ProtectedRoute>
-          } />
-          <Route path="/all-problems" element={
-            <ProtectedRoute>
-              <AllProblems />
-            </ProtectedRoute>
-          } />
-          <Route path="/oops" element={
-            <ProtectedRoute>
-              <OOPS />
-            </ProtectedRoute>
-          } />
-          <Route path="/sql-learning" element={
-            <ProtectedRoute>
-              <SQLLearningPage />
-            </ProtectedRoute>
-          } />
-          <Route path="/sql-hub" element={
-            <ProtectedRoute>
-              <SQLHub />
-            </ProtectedRoute>
-          } />
-          <Route path="/core-subjects" element={
-            <ProtectedRoute>
-              <CoreSubjectsHub />
-            </ProtectedRoute>
-          } />
-          <Route path="/interview-path" element={
-            <ProtectedRoute>
-              <InterviewPath />
-            </ProtectedRoute>
-          } />
-          <Route path="/cheat-sheets" element={
-            <ProtectedRoute>
-              <CheatSheets />
-            </ProtectedRoute>
-          } />
-        </Routes>
-      </Router>
+      <CardLockProvider>
+        <Router>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/subscription" element={<Subscription />} />
+            <Route path="/dsa-hub" element={
+              <ProtectedRoute>
+                <CardLockProvider>
+                  <DSALearningHub />
+                </CardLockProvider>
+              </ProtectedRoute>
+            } />
+            <Route path="/pattern-wise" element={
+              <ProtectedRoute>
+                <PatternWiseProblems />
+              </ProtectedRoute>
+            } />
+            <Route path="/dsa-sheet" element={
+              <ProtectedRoute>
+                <DSASheet />
+              </ProtectedRoute>
+            } />
+            <Route path="/aptitude" element={
+              <ProtectedRoute>
+                <Aptitude />
+              </ProtectedRoute>
+            } />
+            <Route path="/all-problems" element={
+              <ProtectedRoute>
+                <AllProblems />
+              </ProtectedRoute>
+            } />
+            <Route path="/oops" element={
+              <ProtectedRoute>
+                <OOPS />
+              </ProtectedRoute>
+            } />
+            <Route path="/sql-learning" element={
+              <ProtectedRoute>
+                <SQLLearningPage />
+              </ProtectedRoute>
+            } />
+            <Route path="/sql-hub" element={
+              <ProtectedRoute>
+                <SQLHub />
+              </ProtectedRoute>
+            } />
+            <Route path="/core-subjects" element={
+              <ProtectedRoute>
+                <CoreSubjectsHub />
+              </ProtectedRoute>
+            } />
+            <Route path="/interview-path" element={
+              <ProtectedRoute>
+                <InterviewPath />
+              </ProtectedRoute>
+            } />
+            <Route path="/cheat-sheets" element={
+              <ProtectedRoute>
+                <CheatSheets />
+              </ProtectedRoute>
+            } />
+          </Routes>
+        </Router>
+      </CardLockProvider>
     </AuthProvider>
   );
 }

@@ -112,7 +112,7 @@ const CardModals: React.FC<CardModalsProps> = ({ onNavigateToSubscription }) => 
             </h3>
             
             <p className="text-gray-300 text-center mb-6">
-              This content is available for premium subscribers only. Upgrade your plan to access <span className="text-green-400 font-semibold">{getCardName(subscribeModalCard)}</span> and all other premium features.
+              This content is only available for premium subscribers. Upgrade your plan to access <span className="text-green-400 font-semibold">{getCardName(subscribeModalCard)}</span> and all other premium features.
             </p>
             
             <div className="space-y-3">

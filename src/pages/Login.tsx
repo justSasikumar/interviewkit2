@@ -73,7 +73,7 @@ export default function Login() {
             <div className="w-10 h-10 bg-gradient-to-r from-green-700 to-green-800 rounded-lg flex items-center justify-center">
               <BookOpen className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-white">Interview Kit</span>
+            <span className="text-2xl font-bold text-white">Learn from Scracth</span>
           </div>
         </div>
 
@@ -233,7 +233,7 @@ export default function Login() {
 
         <div className="mt-6 text-center">
           <Link to="/" className="text-gray-400">
-            ← Back to Home
+            ← Back to Lfs
           </Link>
         </div>
 

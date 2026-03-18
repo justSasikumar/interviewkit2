@@ -1,11 +1,29 @@
 import { Code2, BookOpen, ChevronRight, ExternalLink, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BackToKit from '../components/BackToKit';
+import LockedCard from '../components/LockedCard';
+import CardModals from '../components/CardModals';
+import { CardLockProvider } from '../context/CardLockContext';
+import { useNavigate } from 'react-router-dom';
+import { useCardLock } from '../context/CardLockContext';
 
 function DSALearningHub() {
+  const navigate = useNavigate();
+  const { isCardLocked } = useCardLock();
+
+  console.log('=== DSA HUB DEBUG ===');
+  console.log('DSA Revision Guide locked:', isCardLocked('dsa-revision-guide'));
+  console.log('Quick Revision locked:', isCardLocked('quick-revision-dsa'));
+  console.log('All Problems locked:', isCardLocked('all-problems'));
+
+  const navigateToSubscription = () => {
+    navigate('/subscription');
+  };
+
   return (
-    <div className="min-h-screen bg-black">
-      <BackToKit />
+    <CardLockProvider>
+      <div className="min-h-screen bg-black">
+        <BackToKit />
       
       {/* Navigation Bar */}
       <nav className="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-green-950/20">
@@ -42,55 +60,59 @@ function DSALearningHub() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* DSA Revision Guide Card */}
-          <a
-            href="https://claude.ai/public/artifacts/4b05e0db-229c-4f8a-9623-5a9ce514bb88"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 group"
-          >
-            <div className="p-6 flex-1">
-              <div className="inline-flex p-3 rounded-lg bg-green-950/20 text-green-800 mb-4">
-                <Code2 className="w-8 h-8" />
+          <LockedCard cardId="dsa-revision-guide">
+            <a
+              href="https://claude.ai/public/artifacts/4b05e0db-229c-4f8a-9623-5a9ce514bb88"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 group"
+            >
+              <div className="p-6 flex-1">
+                <div className="inline-flex p-3 rounded-lg bg-green-950/20 text-green-800 mb-4">
+                  <Code2 className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">DSA Revision Guide</h3>
+                <p className="text-sm text-gray-500 mb-3 font-medium">Revise Most Important</p>
+                <p className="text-gray-300 leading-relaxed text-sm">DSA Concepts</p>
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">DSA Revision Guide</h3>
-              <p className="text-sm text-gray-500 mb-3 font-medium">Revise Most Important</p>
-              <p className="text-gray-300 leading-relaxed text-sm">DSA Concepts</p>
-            </div>
-            <div className="p-6 pt-0">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-green-800 font-medium">External Platform</span>
-                <div className="flex items-center text-green-800">
-                  <span className="text-sm font-semibold mr-1">Start Learning</span>
-                  <ChevronRight className="w-4 h-4" />
+              <div className="p-6 pt-0">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-green-800 font-medium">External Platform</span>
+                  <div className="flex items-center text-green-800">
+                    <span className="text-sm font-semibold mr-1">Start Learning</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
                 </div>
               </div>
-            </div>
-          </a>
+            </a>
+          </LockedCard>
 
           {/* Data Structures & Algorithms Card */}
-          <a
-            href="https://claude.ai/public/artifacts/71471c24-12e7-4829-a5bd-394ca5e00bcf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 group"
-          >
-            <div className="p-6 flex-1">
-              <div className="inline-flex p-3 rounded-lg bg-green-950/20 text-green-800 mb-4">
-                <Code2 className="w-8 h-8" />
+          <LockedCard cardId="quick-revision-dsa">
+            <a
+              href="https://claude.ai/public/artifacts/71471c24-12e7-4829-a5bd-394ca5e00bcf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 group"
+            >
+              <div className="p-6 flex-1">
+                <div className="inline-flex p-3 rounded-lg bg-green-950/20 text-green-800 mb-4">
+                  <Code2 className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">Quick Revision of DSA</h3>
+                <p className="text-sm text-gray-500 mb-3 font-medium">in 10 days!</p>
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Quick Revision of DSA</h3>
-              <p className="text-sm text-gray-500 mb-3 font-medium">in 10 days!</p>
-            </div>
-            <div className="p-6 pt-0">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-green-800 font-medium">External Platform</span>
-                <div className="flex items-center text-green-800">
-                  <span className="text-sm font-semibold mr-1">Start Learning</span>
-                  <ChevronRight className="w-4 h-4" />
+              <div className="p-6 pt-0">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-green-800 font-medium">External Platform</span>
+                  <div className="flex items-center text-green-800">
+                    <span className="text-sm font-semibold mr-1">Start Learning</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
                 </div>
               </div>
-            </div>
-          </a>
+            </a>
+          </LockedCard>
 
           {/* DSA Card */}
           <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1">
@@ -117,31 +139,33 @@ function DSALearningHub() {
           </div>
 
           {/* All Problems Card */}
-          <a
-            href="https://claude.ai/public/artifacts/b2140c7e-2ca6-4c30-8432-76ec050f15e8"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 group"
-          >
-            <div className="p-6 flex-1">
-              <div className="inline-flex p-3 rounded-lg bg-green-950/20 text-green-800 mb-4">
-                <BookOpen className="w-8 h-8" />
+          <LockedCard cardId="all-problems">
+            <a
+              href="https://claude.ai/public/artifacts/b2140c7e-2ca6-4c30-8432-76ec050f15e8"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 group"
+            >
+              <div className="p-6 flex-1">
+                <div className="inline-flex p-3 rounded-lg bg-green-950/20 text-green-800 mb-4">
+                  <BookOpen className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">All Problems</h3>
+                <p className="text-gray-300 leading-relaxed">
+                  Premium + Company Specific Problems with 1037+ curated problems across all DSA topics.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">All Problems</h3>
-              <p className="text-gray-300 leading-relaxed">
-                Premium + Company Specific Problems with 1037+ curated problems across all DSA topics.
-              </p>
-            </div>
-            <div className="p-6 pt-0">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-green-800 font-medium">External Platform</span>
-                <div className="flex items-center text-green-800">
-                  <span className="text-sm font-semibold mr-1">Browse Problems</span>
-                  <ChevronRight className="w-4 h-4" />
+              <div className="p-6 pt-0">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-green-800 font-medium">External Platform</span>
+                  <div className="flex items-center text-green-800">
+                    <span className="text-sm font-semibold mr-1">Browse Problems</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
                 </div>
               </div>
-            </div>
-          </a>
+            </a>
+          </LockedCard>
 
           {/* Learn DSA Visually Card */}
           <a
@@ -181,7 +205,11 @@ function DSALearningHub() {
           </div>
         </div>
       </footer>
-    </div>
+
+      {/* Card Modals */}
+      <CardModals onNavigateToSubscription={navigateToSubscription} />
+      </div>
+    </CardLockProvider>
   );
 }
 
